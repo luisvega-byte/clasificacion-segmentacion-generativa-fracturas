@@ -52,9 +52,14 @@ def segmentar(preparada,modelo):
     return pix.astype("float32")
 
 def inferir(preparada,load_clas=cargar_clasificador,load_seg=cargar_segmentador):
+    """Aplica únicamente el umbral de clasificación operativo seleccionado en validación."""
+    umbrales=CONFIG["umbrales"]
+    umbral=umbrales["clasificacion_operativo"]
+    umbral_seg=umbrales["segmentacion"]
     start=time.perf_counter()
     p=clasificar(preparada,load_clas())
-    gate=p>=CONFIG["umbrales"]["clasificacion_operativo"]
+    gate=p>=umbral
     mapa=segmentar(preparada,load_seg()) if gate else None
-    mask=(mapa>=CONFIG["umbrales"]["segmentacion"]).astype("uint8") if mapa is not None else None
-    return dict(puntuacion=p,segmentacion_ejecutada=gate,mapa=mapa,mascara=mask,segundos=time.perf_counter()-start)
+    mask=(mapa>=umbral_seg).astype("uint8") if mapa is not None else None
+    return dict(puntuacion=p,segmentacion_ejecutada=gate,mapa=mapa,mascara=mask,
+                umbral_clasificacion=umbral,umbral_segmentacion=umbral_seg,segundos=time.perf_counter()-start)

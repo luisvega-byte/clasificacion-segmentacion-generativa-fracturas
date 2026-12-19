@@ -14,6 +14,7 @@ from visualizacion import (png,superponer,mapa_color,evaluar,concordancia,morfol
 from editor_component import editor
 
 TITLE="Clasificación y segmentación generativa de fracturas"
+REPO="https://github.com/luisvega-byte/clasificacion-segmentacion-generativa-fracturas"
 st.set_page_config(page_title=TITLE,page_icon="🩻",layout="wide",initial_sidebar_state="expanded")
 st.markdown("<style>"+(BASE/"assets/style.css").read_text(encoding="utf-8")+"</style>",unsafe_allow_html=True)
 DATA=json.loads((BASE/"datos/evaluacion.json").read_text(encoding="utf-8"))
@@ -53,8 +54,8 @@ def safe_error(prefix,exc):
     st.error(prefix+" Verifica el formato o consulta el administrador. Los detalles técnicos están en los registros de ejecución.")
 
 def home():
-    hero("Investigación en imágenes biomédicas",TITLE,"Plataforma de aprendizaje profundo para identificar posibles fracturas y explorar las regiones sugeridas por un modelo de segmentación generativa, a partir de radiografías musculoesqueléticas.")
-    st.caption("Herramienta de investigación académica. No sustituye la evaluación clínica.")
+    hero("Investigación en imágenes biomédicas",TITLE,"Plataforma interactiva de análisis de imágenes biomédicas que integra técnicas de aprendizaje profundo para la clasificación y segmentación generativa de fracturas en radiografías musculoesqueléticas. Combina la arquitectura MobileNetV2 para la identificación de posibles fracturas y un autoencoder variacional condicionado (CVAE) para la delimitación de regiones de interés. Permite visualizar, explorar, comparar y editar las segmentaciones generadas, calcular métricas de correspondencia espacial y exportar los resultados del análisis.")
+    st.markdown('<div role="note" style="background:#f5eae1;border-left:4px solid #ad482b;border-radius:0 8px 8px 0;padding:12px 16px;margin:0 0 12px;color:#4a342b;font-size:.9rem;line-height:1.55"><strong>Alcance experimental.</strong> Esta aplicación constituye un prototipo académico para la clasificación y segmentación generativa de fracturas en radiografías musculoesqueléticas. Sus resultados no constituyen un diagnóstico médico ni sustituyen la valoración de un profesional. Deben interpretarse mediante la inspección de la radiografía y, cuando corresponda, de la máscara generada; una clasificación negativa no descarta una fractura.</div>',unsafe_allow_html=True)
     l,r=st.columns([1.13,1],gap="large")
     with l:
         st.subheader("De la radiografía a la región de interés")
@@ -206,8 +207,13 @@ def analyze():
     with c:
         st.markdown("**Transformaciones**")
         st.write("Escala de grises, redimensionamiento proporcional y relleno centrado. El clasificador recibe tres canales; el CVAE recibe un canal normalizado.")
-        st.caption("El procesamiento conserva la relación de aspecto. Los resultados en imágenes externas aún no se han validado.")
+        st.caption("El procesamiento conserva la relación de aspecto.")
     ref=input_reference(g,case)
+    referencia=CONFIG["umbrales"]["clasificacion_operativo"]
+    anterior=ss.get("resultado")
+    if anterior is not None and anterior.get("umbral_clasificacion",referencia)!=referencia:
+        ss.update(resultado=None,manual=None,revision=ss.get("revision",0)+1,historial_manual=[],operaciones=[])
+        st.caption("El análisis anterior utilizó otro umbral. Ejecuta nuevamente para obtener el resultado con el umbral operativo.")
     if st.button("Ejecutar clasificación y segmentación",type="primary",width="stretch"):
         ss.update(resultado=None,manual=None,revision=ss.get("revision",0)+1,historial_manual=[],operaciones=[])
         with st.spinner("Ejecutando modelos originales en CPU…"):
@@ -217,13 +223,14 @@ def analyze():
     if r is None:return
     st.divider();st.subheader("Resultado de clasificación")
     positive=r["segmentacion_ejecutada"]
+    umbral_aplicado=r.get("umbral_clasificacion",referencia)
     m=st.columns(4)
     m[0].metric("Decisión del modelo","Positiva" if positive else "Negativa")
     m[1].metric("Puntuación de fractura",pct(r["puntuacion"]))
-    m[2].metric("Umbral operativo","0,41")
+    m[2].metric("Umbral operativo",fmt(umbral_aplicado,2))
     m[3].metric("CVAE","Activado" if positive else "No activado")
     st.progress(float(r["puntuacion"]),text="Puntuación del clasificador (0 a 1)")
-    if not positive: st.caption("CVAE no activado: la puntuación es inferior al umbral de 0,41. Una clasificación negativa no descarta una fractura.")
+    if not positive: st.caption(f"CVAE no activado: la puntuación es inferior al umbral de {fmt(umbral_aplicado,2)}. Una clasificación negativa no descarta una fractura.")
     st.caption(f'Puntuación no calibrada como probabilidad clínica. Duración de inferencia y carga: {r["segundos"]:.2f} s.')
     alpha=st.slider("Opacidad de la superposición",.15,.85,.45,step=.05,key="opacidad")
     # Pestañas como radio: solo se construye la función visible, reduce transferencias.
@@ -255,7 +262,7 @@ def analyze():
         auto_real=automatic if automatic is not None else np.zeros((SIDE,SIDE),np.uint8)
         registro={"proyecto":TITLE,"fecha_utc":datetime.now(timezone.utc).isoformat(),
             "sha256_entrada":digest,"caso_demostrativo":case,"geometria":g.dict(),"puntuacion":r["puntuacion"],
-            "activacion_cvae":positive,"umbrales":CONFIG["umbrales"],"modelos":CONFIG["modelos"],
+            "activacion_cvae":positive,"umbrales":{**CONFIG["umbrales"],"clasificacion_aplicado":umbral_aplicado,"segmentacion":r.get("umbral_segmentacion",CONFIG["umbrales"]["segmentacion"])},"modelos":CONFIG["modelos"],
             "medidas_auto":medidas(restituir(automatic,g)) if automatic is not None else None,
             "medidas_manual":medidas(restituir(manual,g)) if manual is not None else None,
             "metricas_procedimiento":evaluar(ref,auto_real) if ref is not None else None,
@@ -346,7 +353,7 @@ def methodology():
     l,r=st.columns([1.25,1])
     with l:
         st.markdown("**MobileNetV2 · clasificación**")
-        st.write("Aprendizaje por transferencia con pesos ImageNet; modelo seleccionado en 454 × 454. La escala de intensidad forma parte de la arquitectura guardada. La puntuación se compara contra 0,41, umbral seleccionado sobre validación.")
+        st.write("Aprendizaje por transferencia con pesos ImageNet; modelo seleccionado en 454 × 454. La escala de intensidad forma parte de la arquitectura guardada. El umbral operativo definitivo es 0,41, seleccionado sobre el conjunto de validación. El umbral 0,50 se conserva únicamente para la comparación histórica de clasificación.")
         st.markdown("**CVAE V2 · segmentación generativa**")
         st.write("Autoencoder variacional condicionado. Entrada de un canal normalizado a [0, 1]. Usa la media del prior condicionado, sin conocer la máscara de referencia durante inferencia. La salida se binariza a 0,50.")
         metricas([("Parámetros MobileNetV2","2.259.265"),("Parámetros CVAE","2.403.921")])
@@ -358,8 +365,18 @@ def methodology():
     st.markdown("[Artículo FracAtlas](https://doi.org/10.1038/s41597-023-02432-4) · [Conjunto de datos v7](https://doi.org/10.6084/m9.figshare.22363012.v7) · [Licencia CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)")
     st.markdown("[MobileNetV2](https://doi.org/10.1109/CVPR.2018.00474) · [CVAE de Sohn et al.](https://proceedings.neurips.cc/paper/2015/hash/8d55a249e6baa5c06772297520da2051-Abstract.html) · [CRISP-DM](https://public.dhe.ibm.com/software/analytics/spss/documentation/modeler/14.2/fr/CRISP-DM.pdf)")
     with st.expander("Identificación de checkpoints"):
-        for key,m in CONFIG["modelos"].items():st.markdown(f"**{key.capitalize()}**");st.code(m["archivo"]);st.caption("SHA-256");st.code(m["sha256"])
-    st.caption("Proyecto académico independiente · Universidad del Cauca · Sin validación clínica.")
+        st.markdown(f"Los pesos originales y el código fuente están disponibles en el [repositorio del proyecto en GitHub]({REPO}). Consulta también la [carpeta de checkpoints]({REPO}/tree/main/weights).")
+        for key,m in CONFIG["modelos"].items():
+            st.markdown("**"+("Clasificación · MobileNetV2" if key=="clasificacion" else "Segmentación · CVAE V2")+"**")
+            st.code(m["archivo"])
+            st.markdown(f"[Acceder al checkpoint en GitHub]({REPO}/blob/main/{m['archivo']})")
+            st.caption("SHA-256")
+            st.code(m["sha256"])
+    st.divider()
+    st.subheader("Autoría y contacto")
+    st.markdown("**Autor:** Luis Eduardo Vega Romero  \n**Institución:** Universidad del Cauca  \n**Correo:** [luisvega@unicauca.edu.co](mailto:luisvega@unicauca.edu.co)")
+    st.caption("Proyecto académico independiente · Investigación experimental.")
+
 
 with st.sidebar:
     st.markdown("## Análisis de fracturas")
