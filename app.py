@@ -54,7 +54,7 @@ def safe_error(prefix,exc):
 
 def home():
     hero("Investigación en imágenes biomédicas",TITLE,"Plataforma de aprendizaje profundo para identificar posibles fracturas y explorar las regiones sugeridas por un modelo de segmentación generativa, a partir de radiografías musculoesqueléticas.")
-    st.warning(LIMIT,icon="⚠️")
+    st.caption("Herramienta de investigación académica. No sustituye la evaluación clínica.")
     l,r=st.columns([1.13,1],gap="large")
     with l:
         st.subheader("De la radiografía a la región de interés")
@@ -94,11 +94,11 @@ def input_reference(g,case):
 def exam_tab(ref,auto,manual):
     st.subheader("Comparación espacial")
     if ref is None:
-        st.info("Carga una máscara de referencia alineada para calcular Dice, IoU y los errores por píxel. No se estiman estas métricas sin referencia.")
+        st.caption("Añade una máscara de referencia alineada para calcular Dice, IoU y los errores por píxel.")
         return
     st.caption("Comparación sobre la cuadrícula preparada de 454 × 454. Cuando las dos máscaras están vacías, Dice e IoU se muestran como no definidos (—).")
     pred=auto if auto is not None else np.zeros((SIDE,SIDE),np.uint8)
-    if auto is None:st.warning("El CVAE no se ejecutó. Para evaluar el procedimiento completo se representa la omisión mediante una máscara vacía.")
+    if auto is None:st.caption("CVAE no activado: para evaluar el procedimiento integrado se utiliza una máscara vacía.")
     p=[("Procedimiento automático",pred)]
     if manual is not None:p.append(("Revisión manual",manual))
     for label,mask in p:
@@ -129,7 +129,7 @@ def manual_tab(original,prep,g,result,alpha):
     st.subheader("Revisión independiente de la predicción")
     st.write("Si la máscara es demasiado grande, pequeña o está desplazada, modifica una copia mediante polígonos, pincel o borrador. El CVAE, sus parámetros y su máscara original permanecen intactos.")
     if ss.get("manual") is None:
-        if auto is None:st.info("El filtro no activó el CVAE. Puedes empezar una anotación vacía e independiente.")
+        if auto is None:st.caption("CVAE no activado. Puedes iniciar una anotación vacía e independiente.")
         if st.button("Crear copia de trabajo" if auto is not None else "Iniciar anotación vacía",type="primary"):
             update_manual(auto.copy() if auto is not None else np.zeros((SIDE,SIDE),np.uint8),"Inicio desde predicción automática" if auto is not None else "Anotación vacía");st.rerun()
         return
@@ -140,7 +140,7 @@ def manual_tab(original,prep,g,result,alpha):
         update_manual(np.zeros((SIDE,SIDE),np.uint8),"Copia vaciada");st.rerun()
     if c3.button("Deshacer última edición aplicada",disabled=not ss.get("historial_manual"),width="stretch"):
         ss["manual"]=ss["historial_manual"].pop();ss["revision"]+=1;ss["operaciones"].append("Deshacer edición aplicada");st.rerun()
-    st.caption("Edición sobre la imagen preparada. El envío al servidor se realiza únicamente al pulsar Aplicar edición manual. Confirma antes de cambiar de pestaña o usar los ajustes de la copia.")
+    st.caption("Edición sobre la imagen preparada. Pulsa Aplicar edición manual para confirmar los cambios antes de cambiar de pestaña. Rectángulo: delimita el área que deseas conservar y pulsa Recortar a zona; se elimina solo la máscara situada fuera del área seleccionada.")
     event=editor(prep,ss["manual"],g,f'{ss["digest"]}:{ss["revision"]}',key="mask_editor")
     commit=getattr(event,"commit",None)
     if commit and commit.get("revision")==f'{ss["digest"]}:{ss["revision"]}':
@@ -177,21 +177,21 @@ def manual_tab(original,prep,g,result,alpha):
 
 def analyze():
     header("Analizar radiografía","Carga una imagen y ejecuta el procedimiento integrado. El editor manual es opcional.")
-    st.warning(LIMIT,icon="⚠️")
+    st.caption("Herramienta de investigación académica. No sustituye la evaluación clínica.")
     ss=st.session_state
     mode=st.radio("Origen de la imagen",["Cargar archivo","Ejemplo del conjunto de prueba"],horizontal=True,key="modo")
     raw=None;case=None
     if mode=="Cargar archivo":
         u=st.file_uploader("Radiografía anonimizada",type=["png","jpg","jpeg"],help="PNG/JPEG de 8 bits, máximo 15 MiB y 16 millones de píxeles. No DICOM.",key="imagen")
         if u:raw=u.getvalue()
-        st.caption("Usa exclusivamente imágenes de demostración o anonimizadas. La aplicación no guarda archivos de los usuarios en el repositorio.")
+        st.caption("Utiliza imágenes de demostración o anonimizadas, sin datos identificables.")
     else:
         case=st.selectbox("Caso demostrativo",list(CASOS),format_func=lambda s:f"{s} · {CASOS[s]['descripcion']}",key="ejemplo")
         raw=(EJ/(case+".png")).read_bytes()
         st.caption(SOURCE)
     if raw is None:
         if ss.get("digest"):ss.pop("digest",None);ss.pop("resultado",None);ss.pop("manual",None)
-        st.info("Selecciona una radiografía para comenzar.")
+        st.caption("Selecciona una radiografía para comenzar.")
         return
     digest=hashlib.sha256(raw).hexdigest()
     try: original,prep,g=preparar(raw)
@@ -223,8 +223,7 @@ def analyze():
     m[2].metric("Umbral operativo","0,41")
     m[3].metric("CVAE","Activado" if positive else "No activado")
     st.progress(float(r["puntuacion"]),text="Puntuación del clasificador (0 a 1)")
-    if positive: st.info("La puntuación alcanza el umbral operativo. El CVAE generó una propuesta espacial.")
-    else: st.warning("La puntuación es inferior a 0,41. El procedimiento no ejecutó el CVAE; esto no descarta una fractura.")
+    if not positive: st.caption("CVAE no activado: la puntuación es inferior al umbral de 0,41. Una clasificación negativa no descarta una fractura.")
     st.caption(f'Puntuación no calibrada como probabilidad clínica. Duración de inferencia y carga: {r["segundos"]:.2f} s.')
     alpha=st.slider("Opacidad de la superposición",.15,.85,.45,step=.05,key="opacidad")
     # Pestañas como radio: solo se construye la función visible, reduce transferencias.
@@ -272,13 +271,12 @@ def analyze():
         st.download_button("Registro JSON",json.dumps(registro,ensure_ascii=False,indent=2,allow_nan=False),"registro.json","application/json")
 
 def dashboard():
-    header("Evaluación experimental","Resultados históricos de la fase 5 · ejecución de referencia del 29/11/2026.")
-    st.info("Evaluación retrospectiva de FracAtlas; estas métricas describen el conjunto de prueba y no la radiografía que se cargue en la aplicación.")
+    header("Evaluación experimental","Resultados históricos de la fase 5 · conjunto de prueba FracAtlas · 29/11/2026. Las métricas corresponden al conjunto de prueba, no a la imagen cargada.")
     metricas([("Radiografías preparadas","3.924"),("Con fractura en prueba","103"),("Sin fractura en prueba","486"),("Total prueba","589")])
     with st.expander("Particiones y composición de los datos"):
         df=pd.DataFrame(DATA["particiones"]);df["Total"]=df.sin_fractura+df.con_fractura;table(df.rename(columns={"particion":"Partición","sin_fractura":"Sin fractura","con_fractura":"Con fractura"}))
         melt=df.melt(id_vars="particion",value_vars=["sin_fractura","con_fractura"],var_name="Clase",value_name="Radiografías");melt["Clase"]=melt.Clase.map({"sin_fractura":"Sin fractura","con_fractura":"Con fractura"})
-        st.altair_chart(alt.Chart(melt).mark_bar(cornerRadiusTopLeft=3,cornerRadiusTopRight=3).encode(x=alt.X("particion:N",title="Partición",sort=["Entrenamiento","Validación","Prueba"]),y="Radiografías:Q",color=alt.Color("Clase:N",scale=alt.Scale(range=["#15878a","#41677c"]),legend=alt.Legend(orient="top")),tooltip=["Clase","Radiografías"]),width="stretch")
+        st.altair_chart(alt.Chart(melt).mark_bar(cornerRadiusTopLeft=3,cornerRadiusTopRight=3).encode(x=alt.X("particion:N",title="Partición",sort=["Entrenamiento","Validación","Prueba"]),y="Radiografías:Q",color=alt.Color("Clase:N",scale=alt.Scale(range=["#ad482b","#695d53"]),legend=alt.Legend(orient="top")),tooltip=["Clase","Radiografías"]),width="stretch")
     st.subheader("Clasificación")
     corte=st.radio("Umbral evaluado históricamente",[0.41,.50],format_func=lambda x:fmt(x,2),horizontal=True)
     cl=next(x for x in DATA["clasificacion"] if x["umbral"]==corte)
@@ -288,14 +286,14 @@ def dashboard():
         st.markdown("**Matriz de confusión**")
         d=pd.DataFrame([{"Referencia":"Sin fractura","Predicción":"Sin fractura","n":cl["TN"]},{"Referencia":"Sin fractura","Predicción":"Con fractura","n":cl["FP"]},{"Referencia":"Con fractura","Predicción":"Sin fractura","n":cl["FN"]},{"Referencia":"Con fractura","Predicción":"Con fractura","n":cl["TP"]}])
         base=alt.Chart(d).encode(x=alt.X("Predicción:N",sort=["Sin fractura","Con fractura"]),y=alt.Y("Referencia:N",sort=["Sin fractura","Con fractura"]))
-        st.altair_chart(base.mark_rect().encode(color=alt.Color("n:Q",scale=alt.Scale(scheme="tealblues"),legend=None),tooltip=["Referencia","Predicción","n"])+base.mark_text(fontSize=20,fontWeight="bold").encode(text="n:Q",color=alt.condition(alt.datum.n>200,alt.value("white"),alt.value("#163248"))),width="stretch")
+        st.altair_chart(base.mark_rect().encode(color=alt.Color("n:Q",scale=alt.Scale(scheme="oranges"),legend=None),tooltip=["Referencia","Predicción","n"])+base.mark_text(fontSize=20,fontWeight="bold").encode(text="n:Q",color=alt.condition(alt.datum.n>200,alt.value("white"),alt.value("#382820"))),width="stretch")
     with r:
         table(pd.DataFrame([{"Indicador":"Especificidad","Valor":pct(cl["TN"]/(cl["TN"]+cl["FP"]))},{"Indicador":"F1","Valor":fmt(cl["f1"])},{"Indicador":"F2","Valor":fmt(cl["f2"])},{"Indicador":"Exactitud equilibrada","Valor":pct(cl["balanced_accuracy"])},{"Indicador":"Average Precision","Valor":fmt(cl["average_precision"])}]))
         st.write("El umbral de 0,41 recuperó 4 radiografías fracturadas adicionales respecto a 0,50, a costa de 14 falsas alarmas adicionales. Se conserva el umbral operativo de validación.")
     st.divider();st.subheader("Correspondencia espacial")
     seg=pd.DataFrame([{"Configuración":name,"Dice":DATA[k]["dice_macro"],"IoU":DATA[k]["iou_macro"]} for k,name in [("cvae_aislado_en_fracturas","CVAE aislado"),("pipeline_041","Integrado · 0,41"),("pipeline_050","Integrado · 0,50")]])
     melt=seg.melt(id_vars="Configuración",var_name="Métrica",value_name="Resultado")
-    st.altair_chart(alt.Chart(melt).mark_bar(cornerRadiusTopLeft=4,cornerRadiusTopRight=4).encode(x=alt.X("Configuración:N",sort=seg.Configuración.tolist(),title=None),xOffset="Métrica:N",y=alt.Y("Resultado:Q",scale=alt.Scale(domain=[0,1])),color=alt.Color("Métrica:N",scale=alt.Scale(range=["#087f83","#7397ae"]),legend=alt.Legend(orient="top")),tooltip=["Configuración","Métrica",alt.Tooltip("Resultado:Q",format=".4f")]),width="stretch")
+    st.altair_chart(alt.Chart(melt).mark_bar(cornerRadiusTopLeft=4,cornerRadiusTopRight=4).encode(x=alt.X("Configuración:N",sort=seg.Configuración.tolist(),title=None),xOffset="Métrica:N",y=alt.Y("Resultado:Q",scale=alt.Scale(domain=[0,1])),color=alt.Color("Métrica:N",scale=alt.Scale(range=["#ad482b","#d5a16b"]),legend=alt.Legend(orient="top")),tooltip=["Configuración","Métrica",alt.Tooltip("Resultado:Q",format=".4f")]),width="stretch")
     st.caption("Promedio macro sobre 103 radiografías fracturadas. Los casos omitidos por el clasificador cuentan como máscaras vacías.")
     with st.expander("Distribución de Dice e IoU y comparación por imagen"):
         fig_asset("distribucion.png","CVAE aislado")
@@ -303,7 +301,7 @@ def dashboard():
     st.subheader("Propagación de errores · umbral 0,41")
     q=DATA["casos_positivos"];metricas([("Con algún solapamiento",str(q["con_solapamiento"])),("Sin solapamiento",str(q["sin_solapamiento"])),("Fracturas omitidas",str(q["omitidas"])),("Falsas alarmas con máscara","47")])
     f=pd.DataFrame([{"Efecto":"Con solapamiento","Radiografías":q["con_solapamiento"]},{"Efecto":"Sin solapamiento","Radiografías":q["sin_solapamiento"]},{"Efecto":"Omitidas por clasificación","Radiografías":q["omitidas"]}])
-    st.altair_chart(alt.Chart(f).mark_bar(cornerRadiusEnd=4).encode(y=alt.Y("Efecto:N",sort=f.Efecto.tolist(),title=None),x=alt.X("Radiografías:Q",scale=alt.Scale(domain=[0,103])),color=alt.Color("Efecto:N",scale=alt.Scale(domain=f.Efecto.tolist(),range=["#087f83","#dfaa54","#9b5363"]),legend=None),tooltip=["Efecto","Radiografías"]),width="stretch")
+    st.altair_chart(alt.Chart(f).mark_bar(cornerRadiusEnd=4).encode(y=alt.Y("Efecto:N",sort=f.Efecto.tolist(),title=None),x=alt.X("Radiografías:Q",scale=alt.Scale(domain=[0,103])),color=alt.Color("Efecto:N",scale=alt.Scale(domain=f.Efecto.tolist(),range=["#92723b","#dc9c4e","#a04239"]),legend=None),tooltip=["Efecto","Radiografías"]),width="stretch")
     st.write("67 de 103 fracturas tuvieron alguna coincidencia espacial. Una coincidencia no garantiza delimitación correcta. El Dice macro pasó de 0,4311 a 0,3457 tras aplicar el filtro.")
     with st.expander("Evaluación global por píxel · 589 radiografías"):
         m=DATA["matriz_pixel_con_referencia_vacia_derivada_para_negativas"][0]
@@ -316,7 +314,7 @@ def dashboard():
         for t,key in [("Región anatómica","regiones"),("Área en píxeles de referencia","area")]:
             st.markdown("**"+t+"**");df=pd.DataFrame(DATA[key]);df[["sensibilidad","dice_aislado","dice_integrado"]]=df[["sensibilidad","dice_aislado","dice_integrado"]].round(5);table(df)
         st.caption("Las etiquetas anatómicas pueden solaparse. Cadera y hombro tienen tamaños de muestra reducidos. El área se expresa en píxeles preparados.")
-    st.warning("La evaluación es interna. El conjunto de prueba se consultó durante el desarrollo, no hay validación clínica ni independencia por paciente demostrada.")
+    st.caption("Alcance de la evaluación: análisis interno del conjunto de prueba, consultado durante el desarrollo. No se ha demostrado validación clínica ni independencia por paciente.")
 
 def demos():
     header("Casos demostrativos","Cuatro casos reales del conjunto de prueba para explorar el comportamiento del procedimiento.")
@@ -358,17 +356,15 @@ def methodology():
     st.subheader("Datos y referencias")
     st.write("FracAtlas v7 es un conjunto público de radiografías musculoesqueléticas. Las imágenes y máscaras utilizadas en las demostraciones se adaptaron a 454 × 454. Los autores del conjunto de datos no son los autores de esta aplicación.")
     st.markdown("[Artículo FracAtlas](https://doi.org/10.1038/s41597-023-02432-4) · [Conjunto de datos v7](https://doi.org/10.6084/m9.figshare.22363012.v7) · [Licencia CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)")
-    st.markdown("[MobileNetV2](https://doi.org/10.1109/CVPR.2018.00474) · [CVAE de Sohn et al.](https://proceedings.neurips.cc/paper/2015/hash/8d55a249e6baa5c06772297520da2051-Abstract.html) · [CRISP-DM](https://www.kde.cs.uni-kassel.de/lehre/ws2012-13/kdd/files/CRISPWP-0800.pdf)")
+    st.markdown("[MobileNetV2](https://doi.org/10.1109/CVPR.2018.00474) · [CVAE de Sohn et al.](https://proceedings.neurips.cc/paper/2015/hash/8d55a249e6baa5c06772297520da2051-Abstract.html) · [CRISP-DM](https://public.dhe.ibm.com/software/analytics/spss/documentation/modeler/14.2/fr/CRISP-DM.pdf)")
     with st.expander("Identificación de checkpoints"):
         for key,m in CONFIG["modelos"].items():st.markdown(f"**{key.capitalize()}**");st.code(m["archivo"]);st.caption("SHA-256");st.code(m["sha256"])
-    st.warning(LIMIT)
-    st.caption("Proyecto académico independiente · Universidad del Cauca.")
+    st.caption("Proyecto académico independiente · Universidad del Cauca · Sin validación clínica.")
 
 with st.sidebar:
     st.markdown("## Análisis de fracturas")
     st.caption("MobileNetV2 + CVAE V2")
     st.radio("Navegación",SECTIONS,key="nav",label_visibility="collapsed")
-    st.divider();st.caption("Trabajo con imágenes anonimizadas y ejemplos públicos. Los modelos se conservan en memoria; los resultados son de la sesión.")
 page=st.session_state.get("nav","Inicio")
 {"Inicio":home,"Analizar radiografía":analyze,"Evaluación experimental":dashboard,"Casos demostrativos":demos,"Metodología y modelos":methodology}[page]()
 st.divider();st.caption("Clasificación y segmentación generativa de fracturas · Prototipo académico de investigación.")
