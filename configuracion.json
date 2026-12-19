@@ -1,0 +1,42 @@
+{
+  "proyecto": "Clasificación y segmentación generativa de fracturas",
+  "fecha_ejecucion": "2026-11-29T16:43:13",
+  "resolucion": [
+    454,
+    454
+  ],
+  "version_dataset": "fase3_v2_454",
+  "umbrales": {
+    "clasificacion_operativo": 0.41,
+    "clasificacion_fijo": 0.5,
+    "segmentacion": 0.5
+  },
+  "modelos": {
+    "clasificacion": {
+      "sha256": "e09eb01736b4a0ddd1d1beae6e2d5887f0f34d66c576e81fccf4977f34fd261e",
+      "arquitectura": "FracAtlas_MobileNetV2_02E_454",
+      "archivo": "weights/mejor_mobilenetv2_referencia.keras",
+      "bytes": 25985520
+    },
+    "segmentacion": {
+      "sha256": "24d6137ca6dd9d24dc9bbc002d134454203fa325218651493956e2527a43c53c",
+      "arquitectura": "CVAEFracturasV2",
+      "archivo": "weights/mejor_cvae.pt",
+      "bytes": 9658895
+    }
+  },
+  "versions": {
+    "tensorflow": "2.21.0",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3"
+  },
+  "alcance": "Evaluación retrospectiva con datos de prueba consultados durante el desarrollo; no es validación externa.",
+  "keras_guardado": "3.13.2",
+  "cvae": {
+    "base": 24,
+    "z_ch": 8,
+    "epoch": 60,
+    "inferencia": "media del prior condicionado a la radiografía"
+  }
+}

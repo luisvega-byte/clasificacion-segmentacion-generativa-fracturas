@@ -1,0 +1,12 @@
+# Python 3.12. CPU; no GPU required. Versiones verificadas en Linux.
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit==1.68.0
+tensorflow-cpu==2.21.0; platform_system != "Windows"
+tensorflow==2.21.0; platform_system == "Windows"
+keras==3.13.2
+torch==2.14.1+cpu
+numpy==2.3.5
+pandas==2.2.3
+Pillow==13.0.0
+opencv-python-headless==4.14.0.94
+altair==6.4.0

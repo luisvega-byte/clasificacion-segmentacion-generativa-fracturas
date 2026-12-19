@@ -1,0 +1,32 @@
+<div class="studio">
+  <div class="control-row">
+    <label>Herramienta <select class="tool">
+      <option value="addpoly">Polígono · añadir</option>
+      <option value="subpoly">Polígono · retirar</option>
+      <option value="brush">Pincel · añadir</option>
+      <option value="erase">Borrador · retirar</option>
+      <option value="roi">Rectángulo · zona de interés</option>
+      <option value="ruler">Regla · medir distancia</option>
+    </select></label>
+    <label>Diámetro del pincel <input class="brush" type="range" min="2" max="42" value="10"><span class="brush-val">10 px</span></label>
+    <label>Opacidad <input class="opacity" type="range" min="10" max="85" value="44"><span class="opacity-val">44 %</span></label>
+    <label>Zoom <input class="zoom" type="range" min="100" max="250" step="25" value="100"><span class="zoom-val">100 %</span></label>
+  </div>
+  <div class="actions">
+    <button type="button" class="close-poly">Cerrar polígono</button>
+    <button type="button" class="cancel">Cancelar trazado</button>
+    <button type="button" class="crop">Recortar a zona</button>
+    <button type="button" class="undo">Deshacer</button>
+    <button type="button" class="redo">Rehacer</button>
+    <button type="button" class="reset">Restaurar base</button>
+  </div>
+  <p class="instruction">Haz clic para añadir vértices; arrástralos para ajustar el trazado antes de cerrarlo. Con el pincel y el borrador, mantén pulsado y arrastra.</p>
+  <div class="viewport">
+    <canvas width="454" height="454" tabindex="0" aria-label="Editor de máscara sobre la radiografía"></canvas>
+  </div>
+  <div class="bottom">
+    <span class="status" role="status">Preparando editor…</span>
+    <button type="button" class="save">Aplicar edición manual</button>
+  </div>
+  <p class="hint">Los cambios se aplican a una copia de la máscara. La salida original del modelo no se modifica.</p>
+</div>

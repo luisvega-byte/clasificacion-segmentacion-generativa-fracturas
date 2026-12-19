@@ -1,0 +1,325 @@
+{
+  "proyecto": "FracAtlas",
+  "procedimiento": "MobileNetV2 -> decisión binaria -> CVAE condicionado",
+  "fecha_ejecucion": "2026-11-29T16:43:13",
+  "resolucion": [
+    454,
+    454
+  ],
+  "version_dataset": "fase3_v2_454",
+  "seed": 42,
+  "umbrales": {
+    "clasificacion_operativo": 0.41,
+    "clasificacion_fijo": 0.5,
+    "segmentacion": 0.5
+  },
+  "versions": {
+    "tensorflow": "2.21.0",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3"
+  },
+  "clasificacion": [
+    {
+      "umbral": 0.41,
+      "n": 589,
+      "accuracy": 0.8692699490662139,
+      "precision": 0.6083333333333333,
+      "recall": 0.7087378640776699,
+      "f1": 0.6547085201793722,
+      "f2": 0.6860902255639098,
+      "balanced_accuracy": 0.8060150225738144,
+      "average_precision": 0.7360142749900898,
+      "roc_auc": 0.8841743577450157,
+      "TN": 439,
+      "FP": 47,
+      "FN": 30,
+      "TP": 73
+    },
+    {
+      "umbral": 0.5,
+      "n": 589,
+      "accuracy": 0.8862478777589134,
+      "precision": 0.6764705882352942,
+      "recall": 0.6699029126213593,
+      "f1": 0.6731707317073171,
+      "f2": 0.6712062256809338,
+      "balanced_accuracy": 0.801000839026729,
+      "average_precision": 0.7360142749900898,
+      "roc_auc": 0.8841743577450157,
+      "TN": 453,
+      "FP": 33,
+      "FN": 34,
+      "TP": 69
+    }
+  ],
+  "paso_entre_etapas": [
+    {
+      "umbral_clasificacion": 0.41,
+      "radiografias_segmentadas": 120,
+      "fracturas_remitidas_TP": 73,
+      "fracturas_omitidas_FN": 30,
+      "no_fracturadas_remitidas_FP": 47,
+      "no_fracturadas_no_remitidas_TN": 439,
+      "falsos_positivos_con_mascara": 47,
+      "pixeles_predichos_fp_media": 1296.531914893617
+    },
+    {
+      "umbral_clasificacion": 0.5,
+      "radiografias_segmentadas": 102,
+      "fracturas_remitidas_TP": 69,
+      "fracturas_omitidas_FN": 34,
+      "no_fracturadas_remitidas_FP": 33,
+      "no_fracturadas_no_remitidas_TN": 453,
+      "falsos_positivos_con_mascara": 33,
+      "pixeles_predichos_fp_media": 1258.2424242424242
+    }
+  ],
+  "matriz_pixel_con_referencia_vacia_derivada_para_negativas": [
+    {
+      "umbral_clasificacion": 0.41,
+      "umbral_cvae": 0.5,
+      "TP": 39296,
+      "FP": 115556,
+      "FN": 46382,
+      "TN": 121201090,
+      "fp_en_radiografias_sin_fractura": 60937,
+      "precision_pixel": 0.2537648851806887,
+      "recall_pixel": 0.45864749410583816,
+      "dice_micro": 0.32674510456076167,
+      "iou_micro": 0.19527515231024578
+    },
+    {
+      "umbral_clasificacion": 0.5,
+      "umbral_cvae": 0.5,
+      "TP": 38364,
+      "FP": 92163,
+      "FN": 47314,
+      "TN": 121224483,
+      "fp_en_radiografias_sin_fractura": 41522,
+      "precision_pixel": 0.29391620124571927,
+      "recall_pixel": 0.44776955577861294,
+      "dice_micro": 0.3548854096806272,
+      "iou_micro": 0.2157207842960847
+    }
+  ],
+  "pipeline_041": {
+    "n": 103,
+    "dice_macro": 0.34568421498284685,
+    "iou_macro": 0.2636924585198609,
+    "dice_mediano": 0.2866022099447514,
+    "dice_p10": 0.0,
+    "dice_micro": 0.43761171092414514,
+    "iou_micro": 0.28009152013229077,
+    "precision_pixel": 0.4184209125272853,
+    "recall_pixel": 0.45864749410583816,
+    "mascaras_vacias": 30
+  },
+  "pipeline_050": {
+    "n": 103,
+    "dice_macro": 0.3372453773006052,
+    "iou_macro": 0.2580924790152269,
+    "dice_mediano": 0.2605994152046784,
+    "dice_p10": 0.0,
+    "dice_micro": 0.43924136865064145,
+    "iou_micro": 0.2814281208048768,
+    "precision_pixel": 0.4310319644963766,
+    "recall_pixel": 0.44776955577861294,
+    "mascaras_vacias": 34
+  },
+  "cvae_aislado_en_fracturas": {
+    "n": 103,
+    "dice_macro": 0.43110323825433394,
+    "iou_macro": 0.3209723549671218,
+    "dice_mediano": 0.45100105374077976,
+    "dice_p10": 0.0,
+    "dice_micro": 0.44202468392001204,
+    "iou_micro": 0.28371738586474377,
+    "precision_pixel": 0.3562146569943451,
+    "recall_pixel": 0.5822965055206705,
+    "mascaras_vacias": 0
+  },
+  "alcance": "Evaluación retrospectiva con datos de prueba consultados durante el desarrollo; no es validación externa.",
+  "regiones": [
+    {
+      "grupo": "Mano",
+      "n": 67,
+      "remitidas": 50,
+      "sensibilidad": 0.746268656716418,
+      "dice_aislado": 0.41955886446453877,
+      "dice_integrado": 0.3319578678528975
+    },
+    {
+      "grupo": "Pierna",
+      "n": 35,
+      "remitidas": 22,
+      "sensibilidad": 0.6285714285714286,
+      "dice_aislado": 0.42437222871305197,
+      "dice_integrado": 0.34068958231353186
+    },
+    {
+      "grupo": "Cadera",
+      "n": 10,
+      "remitidas": 8,
+      "sensibilidad": 0.8,
+      "dice_aislado": 0.5839779181262984,
+      "dice_integrado": 0.5212116319918727
+    },
+    {
+      "grupo": "Hombro",
+      "n": 9,
+      "remitidas": 5,
+      "sensibilidad": 0.5555555555555556,
+      "dice_aislado": 0.3510018090878102,
+      "dice_integrado": 0.24426992215120558
+    }
+  ],
+  "area": [
+    {
+      "grupo": "132–397 px",
+      "n": 35,
+      "remitidas": 21,
+      "sensibilidad": 0.6,
+      "dice_aislado": 0.23254680582516332,
+      "dice_integrado": 0.14358547572258376
+    },
+    {
+      "grupo": "400–750 px",
+      "n": 34,
+      "remitidas": 26,
+      "sensibilidad": 0.7647058823529411,
+      "dice_aislado": 0.48840999327601553,
+      "dice_integrado": 0.4161270200403263
+    },
+    {
+      "grupo": "768–3801 px",
+      "n": 34,
+      "remitidas": 26,
+      "sensibilidad": 0.7647058823529411,
+      "dice_aislado": 0.5781928107332692,
+      "dice_integrado": 0.4832842297521087
+    }
+  ],
+  "casos_positivos": {
+    "con_solapamiento": 67,
+    "sin_solapamiento": 6,
+    "omitidas": 30
+  },
+  "intervalos": [
+    {
+      "metrica": "Sensibilidad",
+      "estimacion": 0.7087378640776699,
+      "inferior": 0.6147549222003607,
+      "superior": 0.7877105670828252,
+      "metodo": "Wilson"
+    },
+    {
+      "metrica": "Precisión",
+      "estimacion": 0.6083333333333333,
+      "inferior": 0.5189378169992731,
+      "superior": 0.6910080302766743,
+      "metodo": "Wilson"
+    },
+    {
+      "metrica": "Especificidad",
+      "estimacion": 0.9032921810699589,
+      "inferior": 0.8737653638753847,
+      "superior": 0.9264935626429017,
+      "metodo": "Wilson"
+    },
+    {
+      "metrica": "Exactitud",
+      "estimacion": 0.8692699490662139,
+      "inferior": 0.839636008905272,
+      "superior": 0.8941183423260349,
+      "metodo": "Wilson"
+    },
+    {
+      "metrica": "Dice aislado",
+      "estimacion": 0.43110323825433394,
+      "inferior": 0.3748110783464848,
+      "superior": 0.48600019686328094,
+      "metodo": "Bootstrap emparejado"
+    },
+    {
+      "metrica": "Dice integrado",
+      "estimacion": 0.34568421498284685,
+      "inferior": 0.2827359452771422,
+      "superior": 0.4097631455293019,
+      "metodo": "Bootstrap emparejado"
+    },
+    {
+      "metrica": "Caída por filtro",
+      "estimacion": 0.08541902327148712,
+      "inferior": 0.05101902087456185,
+      "superior": 0.12198290454632098,
+      "metodo": "Bootstrap emparejado"
+    },
+    {
+      "metrica": "Diferencia 0,41 menos 0,50",
+      "estimacion": 0.008438837682241546,
+      "inferior": 0.0,
+      "superior": 0.02248664020150226,
+      "metodo": "Bootstrap emparejado"
+    }
+  ],
+  "particiones": [
+    {
+      "particion": "Entrenamiento",
+      "sin_fractura": 2265,
+      "con_fractura": 481
+    },
+    {
+      "particion": "Validación",
+      "sin_fractura": 486,
+      "con_fractura": 103
+    },
+    {
+      "particion": "Prueba",
+      "sin_fractura": 486,
+      "con_fractura": 103
+    }
+  ],
+  "ejemplos": [
+    {
+      "id": "img0001148",
+      "descripcion": "Coincidencia espacial elevada",
+      "etiqueta": 1,
+      "puntuacion": 0.957113802433014,
+      "segmentacion": true,
+      "pixeles": 649,
+      "dice": 0.8879598662207357,
+      "iou": 0.7984962406015037
+    },
+    {
+      "id": "img0002619",
+      "descripcion": "Localización sin solapamiento",
+      "etiqueta": 1,
+      "puntuacion": 0.9999395608901978,
+      "segmentacion": true,
+      "pixeles": 1556,
+      "dice": 0.0,
+      "iou": 0.0
+    },
+    {
+      "id": "img0000284",
+      "descripcion": "Fractura omitida",
+      "etiqueta": 1,
+      "puntuacion": 0.1404076963663101,
+      "segmentacion": false,
+      "pixeles": 0,
+      "dice": 0.0,
+      "iou": 0.0
+    },
+    {
+      "id": "img0000043",
+      "descripcion": "Falsa alarma",
+      "etiqueta": 0,
+      "puntuacion": 0.4758915305137634,
+      "segmentacion": true,
+      "pixeles": 2010,
+      "dice": null,
+      "iou": null
+    }
+  ]
+}

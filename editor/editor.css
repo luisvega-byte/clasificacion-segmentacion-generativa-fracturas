@@ -1,0 +1,17 @@
+.studio{font:inherit;color:#163248;background:#f3f7f8;border:1px solid #d4e2e6;border-radius:14px;padding:16px}
+.control-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.control-row label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650;flex:1;min-width:130px}
+select,input,button{font:inherit}
+select{border:1px solid #b3c9d1;border-radius:7px;padding:8px;background:white;color:#17364b}
+input[type=range]{accent-color:#087f83;max-width:170px}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0}
+button{border:1px solid #b8cdd3;border-radius:7px;background:white;color:#163248;padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600}
+button:hover{background:#e3f2f3}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.save{background:#087f83;border-color:#087f83;color:white;padding:10px 15px}
+button.save:hover{background:#086a6e}
+.instruction,.hint{font-size:13px;line-height:1.4;color:#4b6876;margin:8px 0}
+.viewport{overflow:auto;max-height:680px;display:flex;justify-content:center;align-items:flex-start;background:#0e1720;border-radius:10px;border:1px solid #263a45;padding:7px;min-height:230px}
+canvas{width:min(100%, 580px);aspect-ratio:1/1;display:block;cursor:crosshair;touch-action:none;flex:none;image-rendering:auto}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.status{font-size:13px;font-weight:600;color:#305b68}
